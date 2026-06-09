@@ -1,0 +1,243 @@
+
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  #app {
+    min-height: 100vh; min-height: 100dvh;
+    background: linear-gradient(135deg, #0d0d1a 0%, #1a0d2e 50%, #0d1a0d 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    font-family: 'Fredoka One', sans-serif; overflow-x: hidden; overflow-y: auto;
+  }
+  .stars { position: fixed; top:0;left:0;right:0;bottom:0; pointer-events:none; z-index:0; }
+  .star { position:absolute; background:#fff; border-radius:50%; animation: twinkle 2s infinite alternate; }
+  @keyframes twinkle { from{opacity:.2} to{opacity:.9} }
+
+  #screen1 { z-index:1; width:100%; max-width:420px; padding:32px 16px 40px; display:flex; flex-direction:column; align-items:center; gap:0; }
+  .roblox-logo { font-size:clamp(32px,10vw,42px); font-weight:900; color:#fff; letter-spacing:-1px; text-shadow:0 0 30px rgba(255,255,255,.3); margin-bottom:8px; }
+  .roblox-logo span { color:#e00; display:inline-block; transform:rotate(-15deg); font-size:clamp(28px,9vw,38px); }
+  .birthday-title { font-size:clamp(12px,4vw,15px); color:#aaa; letter-spacing:4px; text-transform:uppercase; margin-bottom:20px; }
+  .cake-container { font-size:clamp(60px,22vw,90px); margin-bottom:12px; animation: bounce 1.5s ease-in-out infinite; filter:drop-shadow(0 0 20px rgba(255,100,200,.5)); }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .name-title { font-size:clamp(38px,13vw,52px); color:#fff; text-shadow:0 0 20px rgba(200,100,255,.8),2px 2px 0 #6600cc; margin-bottom:4px; animation:glow 2s ease-in-out infinite alternate; }
+  @keyframes glow { from{text-shadow:0 0 20px rgba(200,100,255,.8),2px 2px 0 #6600cc} to{text-shadow:0 0 40px rgba(255,150,255,1),2px 2px 0 #9900ff} }
+  .mensaje-card { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.15); border-radius:16px; padding:18px 16px; margin:16px 0; text-align:center; width:100%; }
+  .mensaje-card p { font-size:clamp(14px,4.2vw,17px); color:#e0d0ff; line-height:1.7; font-family:-apple-system,sans-serif; font-weight:400; }
+  .mensaje-card .firma { margin-top:14px; font-size:clamp(16px,5vw,20px); color:#c0ff60; font-family:'Fredoka One',sans-serif; }
+  .confetti-row { font-size:clamp(18px,6vw,22px); margin:8px 0; letter-spacing:4px; }
+  .btn-sorpresa { margin-top:24px; background:linear-gradient(135deg,#7c3aed,#c026d3); color:#fff; border:none; border-radius:50px; padding:14px 32px; font-size:clamp(16px,5vw,20px); font-family:'Fredoka One',sans-serif; cursor:pointer; box-shadow:0 4px 30px rgba(180,50,255,.5); animation:pulse-btn 1.8s ease-in-out infinite; white-space:nowrap; }
+  @keyframes pulse-btn { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+  .btn-sorpresa:active{transform:scale(.97)}
+
+  #screen2 { display:none; z-index:1; width:100%; max-width:420px; padding:32px 16px 48px; flex-direction:column; align-items:center; gap:0; }
+  #screen2.active { display:flex; }
+  .scratch-title { font-size:clamp(18px,5.5vw,22px); color:#c0ff60; font-family:'Fredoka One',sans-serif; margin-bottom:4px; text-align:center; }
+  .scratch-sub { font-size:clamp(11px,3.5vw,13px); color:#888; font-family:-apple-system,sans-serif; margin-bottom:20px; text-align:center; letter-spacing:1px; text-transform:uppercase; }
+  .card-wrapper { position:relative; width:min(85vw,320px); aspect-ratio:320/200; border-radius:16px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,.6); }
+  .card-reveal { position:absolute; inset:0; border-radius:16px; overflow:hidden; }
+  .card-reveal img { width:100%; height:100%; object-fit:cover; border-radius:16px; }
+  canvas#scratchCanvas { position:absolute; inset:0; width:100%; height:100%; border-radius:16px; touch-action:none; cursor:crosshair; }
+  .scratch-hint { display:flex; align-items:center; gap:8px; margin-top:20px; color:#888; font-size:13px; font-family:-apple-system,sans-serif; }
+  .finger-icon { font-size:22px; animation:swipe 1.5s ease-in-out infinite; }
+  @keyframes swipe { 0%,100%{transform:translateX(-6px)} 50%{transform:translateX(6px)} }
+
+  #reveal-msg { display:none; flex-direction:column; align-items:center; gap:14px; margin-top:28px; animation:fadeIn .6s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .reveal-badge { background:linear-gradient(135deg,#c0ff60,#00e5a0); color:#0d2200; border-radius:50px; padding:10px 24px; font-size:clamp(15px,4.5vw,18px); font-family:'Fredoka One',sans-serif; box-shadow:0 4px 20px rgba(150,255,100,.4); text-align:center; }
+  .reveal-text { font-size:clamp(13px,3.8vw,14px); color:#ccc; text-align:center; font-family:-apple-system,sans-serif; line-height:1.6; max-width:min(85vw,280px); }
+
+  .code-box {
+    background: #0d0d0d;
+    border: 1.5px solid #7c3aed;
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: center;
+    width: min(92vw, 340px);
+  }
+  .code-label { font-size: 11px; color: #888; letter-spacing: 2px; text-transform: uppercase; font-family: -apple-system, sans-serif; margin-bottom: 8px; }
+  .code-value {
+    font-size: clamp(14px, 4.2vw, 20px);
+    color: #c0ff60;
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    letter-spacing: 1px;
+    word-break: break-all;
+    text-shadow: 0 0 12px rgba(192,255,96,.5);
+  }
+  .copy-btn {
+    margin-top: 10px;
+    background: rgba(124,58,237,.25);
+    border: 1px solid #7c3aed;
+    color: #c0a0ff;
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-family: -apple-system, sans-serif;
+    cursor: pointer;
+  }
+  .copy-btn:active { opacity: .7; }
+  .copy-btn.copied { color: #c0ff60; border-color: #c0ff60; background: rgba(192,255,96,.15); }
+
+  .btn-back { margin-top:20px; background:transparent; color:#777; border:1px solid #333; border-radius:50px; padding:10px 24px; font-size:14px; font-family:-apple-system,sans-serif; cursor:pointer; }
+  .btn-back:active{opacity:.7}
+
+  @media(max-width:360px){
+    #screen1, #screen2 { padding:24px 12px 36px; }
+    .mensaje-card { padding:14px 12px; }
+    .btn-sorpresa { padding:12px 24px; }
+    .code-box { padding:12px 10px; }
+  }
+</style>
+
+<div id="app">
+  <div class="stars" id="stars"></div>
+
+  <div id="screen1">
+    <div style="height:16px"></div>
+    <div class="roblox-logo">R<span>■</span>BLOX</div>
+    <div class="birthday-title">Feliz cumpleaños</div>
+    <div class="cake-container">🎂</div>
+    <div class="name-title">¡Vega!</div>
+    <div class="confetti-row">🎉 🎊 🎁 🎮 🎉</div>
+    <div class="mensaje-card">
+      <p>
+        Muchísimas felicidades prima, aunque no pude ir ayer a tu cumpleaños espero que te lo hayas pasado genial y que hayas disfrutado mucho.
+        <br><br>
+        Te he preparado una sorpresa, espero que te guste.
+      </p>
+      <div class="firma">Con todo mi cariño, Hugo 🫶</div>
+    </div>
+    <button class="btn-sorpresa" id="btnSorpresa">🎁 Abrir sorpresa</button>
+    <div style="height:8px;color:#555;font-size:12px;font-family:sans-serif;margin-top:10px;">...hay algo más esperándote 👀</div>
+  </div>
+
+  <div id="screen2">
+    <div style="height:16px"></div>
+    <div class="roblox-logo">R<span>■</span>BLOX</div>
+    <div style="height:20px"></div>
+    <div class="scratch-title">¡Tienes un regalo, Vega! 🎮</div>
+    <div class="scratch-sub">Rasca con el dedo para descubrir</div>
+
+    <div class="card-wrapper">
+      <div class="card-reveal">
+        <img src="tarjeta.png" alt="Tarjeta Roblox €10" />
+      </div>
+      <canvas id="scratchCanvas" width="320" height="200"></canvas>
+    </div>
+
+    <div class="scratch-hint" id="scratchHint">
+      <span class="finger-icon">👆</span>
+      <span>Desliza el dedo por encima</span>
+    </div>
+
+    <div id="reveal-msg">
+      <div style="font-size:36px">🎉</div>
+      <div class="reveal-badge">¡€10 en Robux para ti! 🚀</div>
+      <div class="code-box">
+        <div class="code-label">Tu código de canje</div>
+        <div class="code-value" id="codeDisplay">RAF8ALW7PNEQV8PY8V</div>
+        <button class="copy-btn" id="copyBtn">📋 Copiar código</button>
+      </div>
+      <div class="reveal-text">
+        Canjéalo en <a href="https://www.roblox.com/es/redeem" target="_blank" rel="noopener noreferrer" style="color:#c0ff60;text-decoration:underline;font-weight:bold">roblox.com/es/redeem</a><br>
+        ¡Disfrútalo mucho!
+      </div>
+    </div>
+
+    <button class="btn-back" id="btnBack">← Volver a la felicitación</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const starsEl = document.getElementById('stars');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div'); s.className='star';
+    const sz=Math.random()*2.5+0.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${1.5+Math.random()*2}s`;
+    starsEl.appendChild(s);
+  }
+
+  document.getElementById('btnSorpresa').addEventListener('click',function(){
+    document.getElementById('screen1').style.display='none';
+    document.getElementById('screen2').classList.add('active');
+    initScratch();
+  });
+
+  document.getElementById('btnBack').addEventListener('click',function(){
+    document.getElementById('screen2').classList.remove('active');
+    document.getElementById('screen1').style.display='flex';
+  });
+
+  document.getElementById('copyBtn').addEventListener('click',function(){
+    const code='RAF8ALW7PNEQV8PY8V';
+    if(navigator.clipboard){
+      navigator.clipboard.writeText(code).then(()=>{
+        this.textContent='✅ ¡Copiado!'; this.classList.add('copied');
+        setTimeout(()=>{ this.textContent='📋 Copiar código'; this.classList.remove('copied'); },2500);
+      });
+    } else {
+      const ta=document.createElement('textarea'); ta.value=code;
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta);
+      this.textContent='✅ ¡Copiado!'; this.classList.add('copied');
+      setTimeout(()=>{ this.textContent='📋 Copiar código'; this.classList.remove('copied'); },2500);
+    }
+  });
+
+  let scratchInited=false, revealed=false;
+
+  function initScratch(){
+    if(scratchInited) return;
+    scratchInited=true;
+    const canvas=document.getElementById('scratchCanvas');
+    const ctx=canvas.getContext('2d');
+    const W=canvas.width, H=canvas.height;
+
+    ctx.fillStyle='#1a1a2e'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#2a1a4e';
+    for(let i=0;i<5;i++) ctx.fillRect(0,i*(H/5),W,H/5-1);
+    ctx.strokeStyle='rgba(150,100,255,.3)'; ctx.lineWidth=0.5;
+    for(let x=0;x<W;x+=20){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    ctx.fillStyle='rgba(200,150,255,.2)';
+    ctx.font='bold 48px Fredoka One,sans-serif'; ctx.textAlign='center';
+    ctx.fillText('RASCA',W/2,H/2-8);
+    ctx.font='18px sans-serif'; ctx.fillText('✨ desliza aquí ✨',W/2,H/2+22);
+
+    ctx.globalCompositeOperation='destination-out';
+    let drawing=false;
+
+    function getPos(e){
+      const rect=canvas.getBoundingClientRect();
+      const sx=W/rect.width, sy=H/rect.height;
+      const src=e.touches?e.touches[0]:e;
+      return{x:(src.clientX-rect.left)*sx, y:(src.clientY-rect.top)*sy};
+    }
+
+    function scratch(pos){
+      ctx.beginPath(); ctx.arc(pos.x,pos.y,28,0,Math.PI*2); ctx.fill();
+      checkReveal();
+    }
+
+    function checkReveal(){
+      if(revealed) return;
+      const d=ctx.getImageData(0,0,W,H).data;
+      let t=0;
+      for(let i=3;i<d.length;i+=4) if(d[i]<128) t++;
+      if(t/(W*H)>0.45){
+        revealed=true;
+        canvas.style.opacity='0'; canvas.style.transition='opacity .6s ease';
+        document.getElementById('scratchHint').style.display='none';
+        document.getElementById('reveal-msg').style.display='flex';
+      }
+    }
+
+    canvas.addEventListener('mousedown',e=>{drawing=true;scratch(getPos(e));});
+    canvas.addEventListener('mousemove',e=>{if(drawing)scratch(getPos(e));});
+    canvas.addEventListener('mouseup',()=>drawing=false);
+    canvas.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;scratch(getPos(e));},{passive:false});
+    canvas.addEventListener('touchmove',e=>{e.preventDefault();if(drawing)scratch(getPos(e));},{passive:false});
+    canvas.addEventListener('touchend',()=>drawing=false);
+  }
+})();
+</script>
